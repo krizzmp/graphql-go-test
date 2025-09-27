@@ -1,0 +1,15 @@
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# macOS
+.DS_Store
+
+# Go build/test artifacts
+*.exe
+*.dll
+*.so
+*.test
+*.out
+coverage*.out
