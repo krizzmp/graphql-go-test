@@ -2,5 +2,12 @@
 
 package model
 
+type Broadcast struct {
+	GUID  string `json:"guid"`
+	Hello string `json:"hello"`
+}
+
+func (Broadcast) IsEntity() {}
+
 type Query struct {
 }

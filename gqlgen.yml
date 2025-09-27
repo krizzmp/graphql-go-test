@@ -10,3 +10,6 @@ resolver:
   layout: follow-schema
   dir: graph
   package: graph
+federation:
+  filename: graph/federation.go
+  package: graph
