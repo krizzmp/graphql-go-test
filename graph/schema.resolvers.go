@@ -13,6 +13,11 @@ func (r *queryResolver) Hello(ctx context.Context) (string, error) {
 	return "Hello from gqlgen!", nil
 }
 
+// Foo is the resolver for the foo field.
+func (r *queryResolver) Foo(ctx context.Context) (string, error) {
+	return "Foo from gqlgen!", nil
+}
+
 // Query returns QueryResolver implementation.
 func (r *Resolver) Query() QueryResolver { return &queryResolver{r} }
 

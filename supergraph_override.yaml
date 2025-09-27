@@ -1,0 +1,5 @@
+subgraphs:
+  hello:
+    routing_url: http://localhost:8080/query
+    schema:
+      file: ./graph/schema.graphqls
