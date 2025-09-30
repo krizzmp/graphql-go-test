@@ -6,7 +6,19 @@ package graph
 
 import (
 	"context"
+	"rover-graphql-go-test/graph/model"
 )
+
+// Hello2 is the resolver for the hello2 field.
+func (r *broadcastResolver) Hello2(ctx context.Context, obj *model.Broadcast, federationRequires map[string]any) (*string, error) {
+	s, ok := federationRequires["title"].(string)
+	if !ok {
+		return nil, nil
+	}
+	greeting := "Hello " + s
+
+	return &greeting, nil
+}
 
 // Hello is the resolver for the hello field.
 func (r *queryResolver) Hello(ctx context.Context) (string, error) {
@@ -18,7 +30,11 @@ func (r *queryResolver) Foo(ctx context.Context) (string, error) {
 	return "Foo from gqlgen!", nil
 }
 
+// Broadcast returns BroadcastResolver implementation.
+func (r *Resolver) Broadcast() BroadcastResolver { return &broadcastResolver{r} }
+
 // Query returns QueryResolver implementation.
 func (r *Resolver) Query() QueryResolver { return &queryResolver{r} }
 
+type broadcastResolver struct{ *Resolver }
 type queryResolver struct{ *Resolver }

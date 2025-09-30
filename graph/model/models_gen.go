@@ -3,8 +3,10 @@
 package model
 
 type Broadcast struct {
-	GUID  string `json:"guid"`
-	Hello string `json:"hello"`
+	GUID   string  `json:"guid"`
+	Hello  string  `json:"hello"`
+	Title  *string `json:"title,omitempty"`
+	Hello2 *string `json:"hello2,omitempty"`
 }
 
 func (Broadcast) IsEntity() {}
