@@ -42,7 +42,6 @@ type Config struct {
 type ResolverRoot interface {
 	Broadcast() BroadcastResolver
 	Entity() EntityResolver
-	Query() QueryResolver
 }
 
 type DirectiveRoot struct {
@@ -50,10 +49,9 @@ type DirectiveRoot struct {
 
 type ComplexityRoot struct {
 	Broadcast struct {
-		GUID   func(childComplexity int) int
-		Hello  func(childComplexity int) int
-		Hello2 func(childComplexity int, federationRequires map[string]any) int
-		Title  func(childComplexity int) int
+		GUID  func(childComplexity int) int
+		Hello func(childComplexity int, federationRequires map[string]any) int
+		Title func(childComplexity int) int
 	}
 
 	Entity struct {
@@ -61,8 +59,6 @@ type ComplexityRoot struct {
 	}
 
 	Query struct {
-		Foo                func(childComplexity int) int
-		Hello              func(childComplexity int) int
 		__resolve__service func(childComplexity int) int
 		__resolve_entities func(childComplexity int, representations []map[string]any) int
 	}
@@ -73,14 +69,10 @@ type ComplexityRoot struct {
 }
 
 type BroadcastResolver interface {
-	Hello2(ctx context.Context, obj *model.Broadcast, federationRequires map[string]any) (*string, error)
+	Hello(ctx context.Context, obj *model.Broadcast, federationRequires map[string]any) (*string, error)
 }
 type EntityResolver interface {
 	FindBroadcastByGUID(ctx context.Context, guid string) (*model.Broadcast, error)
-}
-type QueryResolver interface {
-	Hello(ctx context.Context) (string, error)
-	Foo(ctx context.Context) (string, error)
 }
 
 var (
@@ -138,18 +130,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 			break
 		}
 
-		return e.complexity.Broadcast.Hello(childComplexity), true
-	case "Broadcast.hello2":
-		if e.complexity.Broadcast.Hello2 == nil {
-			break
-		}
-
-		args, err := ec.field_Broadcast_hello2_args(ctx, rawArgs)
+		args, err := ec.field_Broadcast_hello_args(ctx, rawArgs)
 		if err != nil {
 			return 0, false
 		}
 
-		return e.complexity.Broadcast.Hello2(childComplexity, args["_federationRequires"].(map[string]any)), true
+		return e.complexity.Broadcast.Hello(childComplexity, args["_federationRequires"].(map[string]any)), true
 	case "Broadcast.title":
 		if e.complexity.Broadcast.Title == nil {
 			break
@@ -169,18 +155,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.complexity.Entity.FindBroadcastByGUID(childComplexity, args["guid"].(string)), true
 
-	case "Query.foo":
-		if e.complexity.Query.Foo == nil {
-			break
-		}
-
-		return e.complexity.Query.Foo(childComplexity), true
-	case "Query.hello":
-		if e.complexity.Query.Hello == nil {
-			break
-		}
-
-		return e.complexity.Query.Hello(childComplexity), true
 	case "Query._service":
 		if e.complexity.Query.__resolve__service == nil {
 			break
@@ -383,11 +357,11 @@ var parsedSchema = gqlparser.MustLoadSchema(sources...)
 
 // region    ***************************** args.gotpl *****************************
 
-func (ec *executionContext) field_Broadcast_hello2_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+func (ec *executionContext) field_Broadcast_hello_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
 
-	arg0, err := ec.field_Broadcast_hello2_argsFederationRequires(ctx, rawArgs)
+	arg0, err := ec.field_Broadcast_hello_argsFederationRequires(ctx, rawArgs)
 	if err != nil {
 		return nil, err
 	}
@@ -395,7 +369,7 @@ func (ec *executionContext) field_Broadcast_hello2_args(ctx context.Context, raw
 	return args, nil
 }
 
-func (ec *executionContext) field_Broadcast_hello2_argsFederationRequires(
+func (ec *executionContext) field_Broadcast_hello_argsFederationRequires(
 	ctx context.Context,
 	rawArgs map[string]any,
 ) (map[string]any, error) {
@@ -543,35 +517,6 @@ func (ec *executionContext) fieldContext_Broadcast_guid(_ context.Context, field
 	return fc, nil
 }
 
-func (ec *executionContext) _Broadcast_hello(ctx context.Context, field graphql.CollectedField, obj *model.Broadcast) (ret graphql.Marshaler) {
-	return graphql.ResolveField(
-		ctx,
-		ec.OperationContext,
-		field,
-		ec.fieldContext_Broadcast_hello,
-		func(ctx context.Context) (any, error) {
-			return obj.Hello, nil
-		},
-		nil,
-		ec.marshalNString2string,
-		true,
-		true,
-	)
-}
-
-func (ec *executionContext) fieldContext_Broadcast_hello(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "Broadcast",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
-}
-
 func (ec *executionContext) _Broadcast_title(ctx context.Context, field graphql.CollectedField, obj *model.Broadcast) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -601,15 +546,15 @@ func (ec *executionContext) fieldContext_Broadcast_title(_ context.Context, fiel
 	return fc, nil
 }
 
-func (ec *executionContext) _Broadcast_hello2(ctx context.Context, field graphql.CollectedField, obj *model.Broadcast) (ret graphql.Marshaler) {
+func (ec *executionContext) _Broadcast_hello(ctx context.Context, field graphql.CollectedField, obj *model.Broadcast) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
 		field,
-		ec.fieldContext_Broadcast_hello2,
+		ec.fieldContext_Broadcast_hello,
 		func(ctx context.Context) (any, error) {
 			fc := graphql.GetFieldContext(ctx)
-			return ec.resolvers.Broadcast().Hello2(ctx, obj, fc.Args["_federationRequires"].(map[string]any))
+			return ec.resolvers.Broadcast().Hello(ctx, obj, fc.Args["_federationRequires"].(map[string]any))
 		},
 		nil,
 		ec.marshalOString2ᚖstring,
@@ -618,7 +563,7 @@ func (ec *executionContext) _Broadcast_hello2(ctx context.Context, field graphql
 	)
 }
 
-func (ec *executionContext) fieldContext_Broadcast_hello2(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext_Broadcast_hello(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "Broadcast",
 		Field:      field,
@@ -635,7 +580,7 @@ func (ec *executionContext) fieldContext_Broadcast_hello2(ctx context.Context, f
 		}
 	}()
 	ctx = graphql.WithFieldContext(ctx, fc)
-	if fc.Args, err = ec.field_Broadcast_hello2_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+	if fc.Args, err = ec.field_Broadcast_hello_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
 		ec.Error(ctx, err)
 		return fc, err
 	}
@@ -669,12 +614,10 @@ func (ec *executionContext) fieldContext_Entity_findBroadcastByGUID(ctx context.
 			switch field.Name {
 			case "guid":
 				return ec.fieldContext_Broadcast_guid(ctx, field)
-			case "hello":
-				return ec.fieldContext_Broadcast_hello(ctx, field)
 			case "title":
 				return ec.fieldContext_Broadcast_title(ctx, field)
-			case "hello2":
-				return ec.fieldContext_Broadcast_hello2(ctx, field)
+			case "hello":
+				return ec.fieldContext_Broadcast_hello(ctx, field)
 			}
 			return nil, fmt.Errorf("no field named %q was found under type Broadcast", field.Name)
 		},
@@ -689,64 +632,6 @@ func (ec *executionContext) fieldContext_Entity_findBroadcastByGUID(ctx context.
 	if fc.Args, err = ec.field_Entity_findBroadcastByGUID_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
 		ec.Error(ctx, err)
 		return fc, err
-	}
-	return fc, nil
-}
-
-func (ec *executionContext) _Query_hello(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
-	return graphql.ResolveField(
-		ctx,
-		ec.OperationContext,
-		field,
-		ec.fieldContext_Query_hello,
-		func(ctx context.Context) (any, error) {
-			return ec.resolvers.Query().Hello(ctx)
-		},
-		nil,
-		ec.marshalNString2string,
-		true,
-		true,
-	)
-}
-
-func (ec *executionContext) fieldContext_Query_hello(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "Query",
-		Field:      field,
-		IsMethod:   true,
-		IsResolver: true,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
-}
-
-func (ec *executionContext) _Query_foo(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
-	return graphql.ResolveField(
-		ctx,
-		ec.OperationContext,
-		field,
-		ec.fieldContext_Query_foo,
-		func(ctx context.Context) (any, error) {
-			return ec.resolvers.Query().Foo(ctx)
-		},
-		nil,
-		ec.marshalNString2string,
-		true,
-		true,
-	)
-}
-
-func (ec *executionContext) fieldContext_Query_foo(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "Query",
-		Field:      field,
-		IsMethod:   true,
-		IsResolver: true,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
 	}
 	return fc, nil
 }
@@ -2448,14 +2333,9 @@ func (ec *executionContext) _Broadcast(ctx context.Context, sel ast.SelectionSet
 			if out.Values[i] == graphql.Null {
 				atomic.AddUint32(&out.Invalids, 1)
 			}
-		case "hello":
-			out.Values[i] = ec._Broadcast_hello(ctx, field, obj)
-			if out.Values[i] == graphql.Null {
-				atomic.AddUint32(&out.Invalids, 1)
-			}
 		case "title":
 			out.Values[i] = ec._Broadcast_title(ctx, field, obj)
-		case "hello2":
+		case "hello":
 			field := field
 
 			innerFunc := func(ctx context.Context, _ *graphql.FieldSet) (res graphql.Marshaler) {
@@ -2464,7 +2344,7 @@ func (ec *executionContext) _Broadcast(ctx context.Context, sel ast.SelectionSet
 						ec.Error(ctx, ec.Recover(ctx, r))
 					}
 				}()
-				res = ec._Broadcast_hello2(ctx, field, obj)
+				res = ec._Broadcast_hello(ctx, field, obj)
 				return res
 			}
 
@@ -2594,50 +2474,6 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 		switch field.Name {
 		case "__typename":
 			out.Values[i] = graphql.MarshalString("Query")
-		case "hello":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_hello(ctx, field)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
-		case "foo":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_foo(ctx, field)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
 		case "_entities":
 			field := field
 

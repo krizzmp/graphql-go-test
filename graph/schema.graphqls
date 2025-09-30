@@ -1,15 +1,9 @@
-type Query {
-  hello: String!
-    foo: String!
-}
+
 type Broadcast @key(fields: "guid") {
     guid: String!
-    hello: String!
     title: String @external
-    hello2: String @requires(fields: "title")
+    hello: String @requires(fields: "title")
 }
 
-# (Subgraph schemas include
-# this to opt in to
-# Federation 2 features.)
+# (Subgraph schemas include this to opt in to Federation 2 features.)
 extend schema @link(url: "https://specs.apollo.dev/federation/v2.3", import: ["@key", "@shareable","@external", "@requires"])

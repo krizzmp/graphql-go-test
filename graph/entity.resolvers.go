@@ -11,7 +11,7 @@ import (
 
 // FindBroadcastByGUID is the resolver for the findBroadcastByGUID field.
 func (r *entityResolver) FindBroadcastByGUID(ctx context.Context, guid string) (*model.Broadcast, error) {
-	return &model.Broadcast{GUID: guid, Hello: "Hello " + guid}, nil
+	return &model.Broadcast{GUID: guid}, nil
 }
 
 // Entity returns EntityResolver implementation.
